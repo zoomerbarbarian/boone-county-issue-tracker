@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boone County IL Issue Tracker</title>
+<style>
+  :root { --bg: #0f172a; --card: #1e293b; --accent: #3b82f6; --text: #f1f5f9; --muted: #94a3b8; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 1rem; line-height: 1.5; }
+  header { text-align: center; margin-bottom: 2rem; }
+  h1 { margin: 0; font-size: 1.8rem; }
+  .subtitle { color: var(--muted); font-size: 0.9rem; }
+  nav { display: flex; gap: 0.5rem; justify-content: center; margin: 1rem 0; }
+  nav button { background: var(--card); color: var(--text); border: 1px solid #334155; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; }
+  nav button.active { background: var(--accent); border-color: var(--accent); }
+  .section { display: none; }
+  .section.active { display: block; }
+  .issue { background: var(--card); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; border-left: 4px solid var(--accent); }
+  .issue h3 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+  .meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.5rem; }
+  select { background: #334155; color: var(--text); border: none; padding: 0.3rem 0.5rem; border-radius: 4px; }
+  .contacts { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+  .contact-card { background: var(--card); border-radius: 8px; padding: 1rem; }
+  .contact-card h3 { margin-top: 0; color: var(--accent); }
+  a { color: #60a5fa; }
+  footer { text-align: center; margin-top: 3rem; color: var(--muted); font-size: 0.8rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Boone County Illinois Issue Tracker</h1>
+  <p class="subtitle">Monitoring local legislation, issues, and government resources</p>
+</header>
+<nav>
+  <button class="active" onclick="showSection('issues')">Issues Dashboard</button>
+  <button onclick="showSection('contacts')">Government Contacts</button>
+</nav>
+<div id="issues" class="section active">
+  <div id="issues-list"></div>
+</div>
+<div id="contacts" class="section">
+  <div class="contacts" id="contacts-list"></div>
+</div>
+<footer>
+  <p>Statuses are saved locally in your browser. Data is illustrative based on public sources. Last updated Dec 31, 2026.</p>
+</footer>
+<script>
+const issues = [
+  {
+    id: 'budget-2027',
+    date: '2026-11-19',
+    title: 'FY2027 County Budget Approved',
+    summary: 'Boone County Board approved the FY2027 budget (Dec 1, 2026 – Nov 30, 2027). Includes infrastructure investments (~$22M for courthouse, health dept campus) funded by ARPA, reserves, and bonds. Property tax levy increased 2.98% while rate decreased.',
+    source: 'https://www.boonecountyil.gov/',
+    type: 'Legislation / Budget'
+  },
+  {
+    id: 'udo-2026',
+    date: '2026-06-23',
+    title: 'Unified Development Ordinance Adopted',
+    summary: 'Boone County adopted a new Unified Development Ordinance (UDO) updating zoning, planning, and development standards for unincorporated areas. Includes stormwater and floodplain updates.',
+    source: 'https://www.boonecountyil.gov/',
+    type: 'Legislation'
+  },
+  {
+    id: 'bridge-bundling',
+    date: '2026-09-03',
+    title: 'State-Funded Bridge Package Supported',
+    summary: 'County approved intergovernmental agreement for state bridge-bundling program covering multiple county/township bridges at 100% state expense (estimated $15–20M package, including McHenry County).',
+    source: 'https://citizenportal.ai/',
+    type: 'Infrastructure'
+  },
+  {
+    id: 'broadband',
+    date: '2026-12-30',
+    title: 'Broadband Deployment Act Urgency (State Level)',
+    summary: 'Illinois risks losing $1.5B in federal BEAD broadband funding if legislature does not pass the Broadband Deployment Act by early January 2027. Relevant to rural Boone County connectivity.',
+    source: 'https://www.starvedrock.media/',
+    type: 'Legislation / State'
+  },
+  {
+    id: 'stormwater',
+    date: '2026-08-19',
+    title: 'Stormwater & Floodplain Ordinance Updates',
+    summary: 'Board approved Ordinance 26-29 (stormwater appendix) and 26-30 (floodplain ordinance) to maintain compliance with state/IDNR recommendations and flood insurance eligibility.',
+    source: 'https://citizenportal.ai/',
+    type: 'Legislation'
+  }
+];
+
+const contacts = [
+  { category: 'County Administration', name: 'Administration / County Board', phone: '(815) 547-4770', address: '1212 Logan Ave, Belvidere, IL 61008', website: 'https://www.boonecountyil.gov/', email: 'info@boonecountyil.gov' },
+  { category: 'County Administration', name: 'County Clerk & Recorder', phone: '(815) 544-3103', address: '1212 Logan Ave, Belvidere, IL 61008', website: 'https://www.boonecountyil.gov/', email: 'jbliss@boonecountyil.gov' },
+  { category: 'Public Safety', name: 'Sheriff\'s Department (non-emergency)', phone: '(815) 544-9322', address: '615 N. Main Street, Belvidere, IL 61008', website: 'https://www.boonecountyil.gov/', email: 'admin@boonecountysheriff.com' },
+  { category: 'Public Safety', name: 'State\'s Attorney', phone: '(815) 544-0868', address: '601 N. Main Street, Belvidere, IL 61008', website: 'https://www.boonecountyil.gov/', email: 'stateatty@boonecountyil.gov' },
+  { category: 'Finance', name: 'Treasurer', phone: '(815) 544-2666', address: '1212 Logan Ave, Belvidere, IL 61008', website: 'https://www.boonecountyil.gov/', email: 'treasurer@boonecountyil.gov' },
+  { category: 'Health & Services', name: 'Health Department', phone: '(815) 544-2951', address: '1204 Logan Ave, Belvidere, IL 61008', website: 'https://www.boonecountyil.gov/' },
+  { category: 'Infrastructure', name: 'Highway Department', phone: '(815) 544-2066', address: 'Belvidere, IL', website: 'https://www.boonecountyil.gov/' },
+  { category: 'Infrastructure', name: 'Planning Department', phone: '(815) 547-6698', address: '1212 Logan Ave, Belvidere, IL 61008', website: 'https://www.boonecountyil.gov/' },
+  { category: 'Infrastructure', name: 'Building Department', phone: '(815) 544-6176', address: 'Belvidere, IL', website: 'https://www.boonecountyil.gov/' },
+  { category: 'Other', name: 'Animal Services', phone: '(815) 547-7774', address: '4546 Squaw Prairie Road, Belvidere, IL 61008', website: 'https://www.boonecountyil.gov/' },
+  { category: 'Other', name: 'GIS', phone: '(815) 547-1504', address: '1208 Logan Ave, Belvidere, IL 61008', website: 'https://www.boonecountyil.gov/' },
+  { category: 'Municipal', name: 'City of Belvidere', phone: '(815) 544-2027', address: 'Belvidere, IL 61008', website: 'https://www.belvidereil.gov/' }
+];
+
+function getStatus(id) {
+  return localStorage.getItem('status-' + id) || 'Not discussed';
+}
+function setStatus(id, status) {
+  localStorage.setItem('status-' + id, status);
+}
+
+function renderIssues() {
+  const sorted = [...issues].sort((a,b) => b.date.localeCompare(a.date));
+  const container = document.getElementById('issues-list');
+  container.innerHTML = sorted.map(issue => `
+    <div class="issue">
+      <h3>${issue.title}</h3>
+      <div class="meta">${issue.date} • ${issue.type}</div>
+      <p>${issue.summary}</p>
+      <p><a href="${issue.source}" target="_blank" rel="noopener">Source</a></p>
+      <label>Status: 
+        <select onchange="setStatus('${issue.id}', this.value)">
+          <option ${getStatus(issue.id)==='Not discussed'?'selected':''}>Not discussed</option>
+          <option ${getStatus(issue.id)==='Discussed'?'selected':''}>Discussed</option>
+          <option ${getStatus(issue.id)==='Disregard'?'selected':''}>Disregard</option>
+        </select>
+      </label>
+    </div>
+  `).join('');
+}
+
+function renderContacts() {
+  const byCat = {};
+  contacts.forEach(c => {
+    if (!byCat[c.category]) byCat[c.category] = [];
+    byCat[c.category].push(c);
+  });
+  const container = document.getElementById('contacts-list');
+  container.innerHTML = Object.entries(byCat).map(([cat, list]) => `
+    <div class="contact-card">
+      <h3>${cat}</h3>
+      ${list.map(c => `
+        <p><strong>${c.name}</strong><br>
+        Phone: <a href="tel:${c.phone.replace(/\D/g,'')}">${c.phone}</a><br>
+        ${c.email ? `Email: <a href="mailto:${c.email}">${c.email}</a><br>` : ''}
+        ${c.address}<br>
+        <a href="${c.website}" target="_blank">Website</a></p>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+renderIssues();
+renderContacts();
+</script>
+</body>
+</html>
